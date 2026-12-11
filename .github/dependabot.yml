@@ -9,8 +9,17 @@ updates:
   schedule:
     interval: weekly
   open-pull-requests-limit: 0
+# GitHub Actions are pinned to commit SHAs (supply-chain protection), so
+# Dependabot has to move the pins: one grouped PR per month at most, and only
+# for releases that are at least 7 days old (a hijacked release is usually
+# pulled within days).
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
-    interval: weekly
-  open-pull-requests-limit: 0
+    interval: monthly
+  open-pull-requests-limit: 1
+  cooldown:
+    default-days: 7
+  groups:
+    github-actions:
+      patterns: ["*"]
