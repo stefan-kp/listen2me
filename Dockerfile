@@ -75,6 +75,15 @@ RUN groupadd --system --gid 1000 rails && \
     chown -R rails:rails db log storage tmp
 USER 1000:1000
 
+# Build provenance, served by /up. Last layer before the entrypoint: these
+# values change on every commit, so nothing below them loses its cache.
+ARG GIT_SHA=unknown
+ARG GIT_REF=unknown
+ARG BUILT_AT=unknown
+ENV GIT_SHA=$GIT_SHA \
+    GIT_REF=$GIT_REF \
+    BUILT_AT=$BUILT_AT
+
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
