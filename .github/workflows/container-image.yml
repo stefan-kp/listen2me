@@ -116,6 +116,10 @@ jobs:
             --ignorefile /.trivyignore --exit-code 1 --no-progress \
             scan-local:${{ steps.commit.outputs.sha }}
 
+      - name: Record build time
+        id: buildtime
+        run: echo "iso=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
       - name: Build and push image
         if: env.PUSH == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -123,6 +127,11 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
+          # Served by /up, so one can tell which commit is actually deployed.
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            GIT_REF=${{ github.ref_name }}
+            BUILT_AT=${{ steps.buildtime.outputs.iso }}
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
           annotations: |
